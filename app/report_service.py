@@ -2,8 +2,8 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-from report_config import REPORTS
-from email_service import send_email
+from app.email_service import send_email
+from app.report_config import REPORTS
 
 
 load_dotenv()
