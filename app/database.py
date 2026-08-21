@@ -1,5 +1,6 @@
 import sqlite3
 from pathlib import Path
+from datetime import datetime
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATABASE_PATH = PROJECT_ROOT / "reportflow.db"
@@ -27,6 +28,35 @@ def initialize_database():
 
     finally:
         connection.close()
+
+def record_history(report_id, status, error_message=None):
+    initialize_database()
+
+    sent_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    connection = get_connection()
+
+    try:
+        connection.execute(
+            """
+            INSERT INTO report_history (
+                report_id,
+                sent_at,
+                status,
+                error_message
+            )
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                report_id,
+                sent_at,
+                status,
+                error_message
+            )
+        )
+
+        connection.commit()
+
+    finally: connection.close()
 
 if __name__ == "__main__":
     initialize_database()
