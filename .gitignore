@@ -157,6 +157,7 @@ ENV/
 env.bak/
 venv.bak/
 
+
 # Spyder project settings
 .spyderproject
 .spyproject
@@ -216,4 +217,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-.env
+
+# Local SQLite database
+reportflow.db
+reportflow.db-shm
+reportflow.db-wal
