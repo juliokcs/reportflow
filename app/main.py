@@ -1,5 +1,7 @@
 from fastapi import FastAPI
+
 from app.report_manager import find_reports
+from app.database import get_history
 
 app = FastAPI()
 
@@ -27,3 +29,7 @@ def reports():
         result.append({"name": report.name})
 
     return result
+
+@app.get("/history")
+def history():
+    return get_history()
