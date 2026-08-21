@@ -5,22 +5,41 @@ from dotenv import load_dotenv
 from report_config import REPORTS
 from email_service import send_email
 
+
 load_dotenv()
 
 recipient = os.getenv("TEST_RECIPIENT")
 
-for report in REPORTS:
+
+def send_report(report):
     file_path = Path("reports") / report["file"]
 
-    if file_path.exists():
-        print("Enviando:", report["name"])
-        print("Frequência:", report["frequency"])
+    if not file_path.exists():
+        print("Arquivo não encontrado:", report["file"])
+        return False
 
+    print("Enviando:", report["name"])
+    print("Frequência:", report["frequency"])
+
+    try:
         send_email(
             file_path,
             recipient,
             report["subject"],
             report["message"]
         )
-    else:
-        print("Arquivo não encontrado:", report["file"])
+
+        return True
+
+    except Exception as error:
+        print("Erro ao enviar:", error)
+        return False
+
+
+def send_all_reports():
+    for report in REPORTS:
+        send_report(report)
+
+
+if __name__ == "__main__":
+    send_all_reports()
