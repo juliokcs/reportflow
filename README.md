@@ -1,49 +1,222 @@
-# reportflow
+# ReportFlow
 
-Automated business report generation and distribution platform.
+Automação do agendamento, envio e controle de relatórios corporativos em PDF.
 
-##  Objective
+## Visão geral
 
-Automate the generation, scheduling and distribution of
-business reports through e-mail.
+O ReportFlow foi criado para reduzir o trabalho manual envolvido na distribuição recorrente de relatórios empresariais.
 
-##  Status
+Fluxo pretendido:
 
-MVP — In Development
+```text
+Power BI / Excel
+        ↓
+Exportação para PDF
+        ↓
+ReportFlow
+        ↓
+Validação
+        ↓
+Agendamento
+        ↓
+Envio por e-mail
+        ↓
+Histórico
+```
 
-##  Planned Features
+A primeira versão trabalha com PDFs já disponíveis em uma pasta. A geração automática a partir de Power BI ou Excel será definida após o levantamento técnico no ambiente do cliente.
 
-- Scheduled report distribution
-- PDF report attachments
-- Email delivery
-- Delivery history
-- Error handling
-- Multiple report configurations
+## Estado atual
 
-##  Technologies
+```text
+MVP de demonstração
+Funcionalidades congeladas antes do levantamento com o cliente
+Não preparado para produção
+```
+
+## Funcionalidades implementadas
+
+- Descoberta de arquivos PDF.
+- Validação básica de PDFs.
+- Configuração de múltiplos relatórios.
+- Envio por e-mail com anexo.
+- Agendamento diário.
+- Agendamento semanal.
+- Histórico de sucesso e erro em SQLite.
+- Consulta de relatórios pela API.
+- Consulta de histórico pela API.
+- PDFs fictícios para demonstração.
+- Testes automatizados sem envio de e-mails reais.
+
+## Tecnologias
 
 - Python
 - FastAPI
+- Uvicorn
 - Schedule
-- SQLite (planned for delivery history)
-- Git
+- SQLite
+- SMTP
+- Unittest
+- Git e GitHub
 
-## Running locally
+O ReportLab é utilizado somente em desenvolvimento para criar PDFs fictícios.
 
-Start the API from the project root:
+## Estrutura
 
-```powershell
-uvicorn app.main:app --reload
+```text
+reportflow/
+├── app/
+│   ├── database.py
+│   ├── email_service.py
+│   ├── main.py
+│   ├── report_config.py
+│   ├── report_manager.py
+│   ├── report_service.py
+│   └── scheduler.py
+├── docs/
+│   ├── CLIENT_DISCOVERY.md
+│   └── DEMO.md
+├── reports/
+│   ├── carga.pdf
+│   ├── teste.pdf
+│   └── vendas.pdf
+├── tests/
+├── tools/
+│   └── create_sample_reports.py
+├── .env.example
+├── requirements.txt
+└── requirements-dev.txt
 ```
 
-Start the scheduler from the project root:
+## Configuração local
+
+### 1. Criar o ambiente virtual
+
+```powershell
+python -m venv .venv
+```
+
+### 2. Ativar no PowerShell
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Instalar as dependências
+
+Para executar o sistema:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Para desenvolvimento:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+```
+
+### 4. Configurar o ambiente
+
+Copie `.env.example` para `.env` e preencha localmente:
+
+```env
+EMAIL_USER=
+EMAIL_PASSWORD=
+TEST_RECIPIENT=
+```
+
+Nunca envie `.env` ou credenciais ao Git.
+
+### 5. Inicializar o banco
+
+```powershell
+python -m app.database
+```
+
+## Executar a API
+
+```powershell
+python -m uvicorn app.main:app --reload
+```
+
+Endereços:
+
+- API: `http://127.0.0.1:8000`
+- Documentação: `http://127.0.0.1:8000/docs`
+- Relatórios: `http://127.0.0.1:8000/reports`
+- Histórico: `http://127.0.0.1:8000/history`
+- Status: `http://127.0.0.1:8000/status`
+
+## Executar os testes
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Os testes utilizam mocks e bancos temporários. Eles não enviam e-mails e não alteram o banco local.
+
+## Executar o scheduler
 
 ```powershell
 python -m app.scheduler
 ```
 
-Run the automated tests:
+Atenção: o scheduler utiliza as configurações reais do `.env` e pode enviar e-mails quando o horário configurado chegar.
 
-```powershell
-python -m unittest discover -s tests
+Para encerrar:
+
+```text
+Ctrl + C
 ```
+
+## Rotas da API
+
+| Método | Rota | Finalidade |
+|---|---|---|
+| GET | `/` | Mensagem inicial |
+| GET | `/status` | Estado da aplicação |
+| GET | `/about` | Informações do produto |
+| GET | `/reports` | Relatórios configurados e disponibilidade |
+| GET | `/history` | Histórico de envios |
+
+## Limitações atuais
+
+- O e-mail utiliza Gmail apenas para testes.
+- O destinatário ainda é único.
+- Configurações estão escritas em Python.
+- Frequência mensal ainda não foi implementada.
+- Não existe prevenção de duplicidade.
+- O scheduler depende de um processo aberto.
+- A API não possui autenticação.
+- O histórico não possui paginação.
+- Não há integração real com Power BI ou Excel.
+- Não há integração com Microsoft 365.
+- Não há painel administrativo.
+- O sistema ainda não foi instalado no ambiente empresarial.
+
+## Próximas etapas após o levantamento
+
+- Confirmar o primeiro relatório piloto.
+- Definir como os PDFs serão produzidos.
+- Identificar a pasta ou sistema de origem.
+- Definir o provedor de e-mail corporativo.
+- Confirmar destinatários e horários.
+- Definir aprovação humana.
+- Implementar prevenção de duplicidade.
+- Definir a regra mensal.
+- Instalar o sistema como processo permanente.
+- Adicionar logs, alertas e novas tentativas.
+- Preparar homologação e treinamento.
+
+## Segurança
+
+- Credenciais ficam somente no `.env`.
+- `.env`, banco local e ambiente virtual são ignorados pelo Git.
+- PDFs de demonstração não contêm dados reais.
+- O repositório não deve conter senhas, tokens ou informações confidenciais.
+
+## Documentação complementar
+
+- [Roteiro da demonstração](docs/DEMO.md)
+- [Levantamento com o cliente](docs/CLIENT_DISCOVERY.md)
