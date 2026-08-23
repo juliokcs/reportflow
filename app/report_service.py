@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from app.database import record_history
 from app.email_service import send_email
 from app.report_config import REPORTS
+from app.report_manager import is_pdf_file
 
 
 load_dotenv()
@@ -16,8 +17,10 @@ recipient = os.getenv("TEST_RECIPIENT")
 def send_report(report):
     file_path = Path("reports") / report["file"]
 
-    if not file_path.exists():
-        error_message = f'Arquivo não encontrado: {report["file"]}'
+    if not is_pdf_file(file_path):
+        error_message = (
+            f'Arquivo PDF inválido ou não encontrado: {report["file"]}'
+        )
 
         print(error_message)
 

@@ -29,19 +29,22 @@ class ReportServiceTests(unittest.TestCase):
         mock_send_email.assert_not_called()
 
         mock_record_history.assert_called_once_with(
-            "missing-test",
-            "error",
-            "Arquivo não encontrado: arquivo-que-nao-existe.pdf"
+        "missing-test",
+        "error",
+        (
+            "Arquivo PDF inválido ou não encontrado: "
+            "arquivo-que-nao-existe.pdf"
         )
+)
 
-    @patch("app.report_service.Path.exists", return_value=True)
+    @patch("app.report_service.is_pdf_file", return_value=True)
     @patch("app.report_service.send_email")
     @patch("app.report_service.record_history")
     def test_successful_send_records_success(
         self,
         mock_record_history,
         mock_send_email,
-        mock_file_exists
+        mock_is_pdf_file
     ):
         report = {
             "id": "sales",
@@ -56,7 +59,7 @@ class ReportServiceTests(unittest.TestCase):
 
         self.assertTrue(result)
 
-        mock_file_exists.assert_called_once()
+        mock_is_pdf_file.assert_called_once()
         mock_send_email.assert_called_once()
 
         mock_record_history.assert_called_once_with(
@@ -64,7 +67,7 @@ class ReportServiceTests(unittest.TestCase):
             "success"
         )
 
-    @patch("app.report_service.Path.exists", return_value=True)
+    @patch("app.report_service.is_pdf_file", return_value=True)
     @patch(
         "app.report_service.send_email",
         side_effect=Exception("Servidor de e-mail indisponível")
@@ -74,7 +77,7 @@ class ReportServiceTests(unittest.TestCase):
         self,
         mock_record_history,
         mock_send_email,
-        mock_file_exists
+        mock_is_pdf_file
     ):
         report = {
             "id": "sales",
@@ -89,7 +92,7 @@ class ReportServiceTests(unittest.TestCase):
 
         self.assertFalse(result)
 
-        mock_file_exists.assert_called_once()
+        mock_is_pdf_file.assert_called_once()
         mock_send_email.assert_called_once()
 
         mock_record_history.assert_called_once_with(
