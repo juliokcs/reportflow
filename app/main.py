@@ -1,7 +1,10 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 
-from app.report_manager import find_reports
 from app.database import get_history
+from app.report_config import REPORTS
+from app.report_manager import is_pdf_file
 
 app = FastAPI()
 
@@ -21,12 +24,22 @@ def about():
 
 @app.get("/reports")
 def reports():
-    reports = find_reports()
-
     result = []
 
-    for report in reports:
-        result.append({"name": report.name})
+    for report in REPORTS:
+        file_path = Path("reports") / report["file"]
+
+        result.append(
+            {
+                "id": report["id"],
+                "name": report["name"],
+                "file": report["file"],
+                "available": is_pdf_file(file_path),
+                "frequency": report["frequency"],
+                "day": report.get("day"),
+                "time": report.get("time")
+            }
+        )
 
     return result
 
