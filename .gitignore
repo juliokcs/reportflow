@@ -222,3 +222,7 @@ __marimo__/
 reportflow.db
 reportflow.db-shm
 reportflow.db-wal
+
+# Private client files and runtime data
+client_files/
+runtime/
