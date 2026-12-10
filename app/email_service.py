@@ -8,6 +8,8 @@ load_dotenv()
 
 email_user = os.getenv("EMAIL_USER")
 email_password = os.getenv("EMAIL_PASSWORD")
+smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
+smtp_port = int(os.getenv("SMTP_PORT", "587"))
 
 
 def send_email(file_path, recipient, subject, body):
@@ -29,7 +31,7 @@ def send_email(file_path, recipient, subject, body):
         filename=file_path.name
     )
 
-    with smtplib.SMTP("smtp.gmail.com", 587) as smtp:
+    with smtplib.SMTP(smtp_host, smtp_port) as smtp:
         smtp.starttls()
         smtp.login(email_user, email_password)
         smtp.send_message(message)

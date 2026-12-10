@@ -29,10 +29,12 @@ A primeira versão trabalha com PDFs já disponíveis em uma pasta. A geração 
 ## Estado atual
 
 ```text
-MVP de demonstração
-Funcionalidades congeladas antes do levantamento com o cliente
+Projeto encerrado
+MVP desenvolvido para um cliente que não seguiu adiante
 Não preparado para produção
 ```
+
+O ReportFlow foi construído como MVP de demonstração para uma empresa interessada em automatizar o envio de relatórios. O levantamento técnico foi preparado (ver `docs/CLIENT_DISCOVERY.md`), mas o projeto não foi contratado, e o desenvolvimento foi encerrado nesta versão.
 
 ## Funcionalidades implementadas
 
@@ -124,7 +126,11 @@ Copie `.env.example` para `.env` e preencha localmente:
 EMAIL_USER=
 EMAIL_PASSWORD=
 TEST_RECIPIENT=
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
 ```
+
+`SMTP_HOST` e `SMTP_PORT` permitem usar outro provedor de e-mail (por exemplo, `smtp.office365.com`) sem alterar o código.
 
 Nunca envie `.env` ou credenciais ao Git.
 
@@ -182,7 +188,7 @@ Ctrl + C
 
 ## Limitações atuais
 
-- O e-mail utiliza Gmail apenas para testes.
+- O servidor SMTP é configurável, mas só foi testado com Gmail.
 - O destinatário ainda é único.
 - Configurações estão escritas em Python.
 - Frequência mensal ainda não foi implementada.
